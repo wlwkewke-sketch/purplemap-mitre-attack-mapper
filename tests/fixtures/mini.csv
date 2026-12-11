@@ -1,0 +1,3 @@
+id,title,severity,asset,evidence
+F-01,LSASS credential dumping with Mimikatz,critical,WS-014,Sysmon 10 showed a non-system process opening lsass.exe
+F-02,Visitor sign-in sheet missing at reception,low,HQ-RECEPTION,No visitor entries were recorded during the visit window

@@ -1,0 +1,34 @@
+{
+  "findings": [
+    {
+      "id": "J-01",
+      "title": "Credential dumping from LSASS",
+      "severity": "critical",
+      "asset": "WS-031",
+      "technique": "T9999",
+      "evidence": "A tool opened lsass.exe and referenced mimikatz on the command line"
+    },
+    {
+      "id": "J-02",
+      "title": "DLL injection into a browser process",
+      "severity": "high",
+      "asset": "WS-032",
+      "technique": "T1055.001",
+      "evidence": "An unsigned DLL was loaded into the browser process"
+    },
+    {
+      "id": "J-03",
+      "title": "Admin PowerShell script run by IT staff",
+      "severity": "info",
+      "asset": "WS-040",
+      "evidence": "A signed admin script ran under change control"
+    },
+    {
+      "id": "J-04",
+      "title": "Forged golden ticket presented to a file server",
+      "severity": "critical",
+      "asset": "SRV-11",
+      "evidence": "A service logon had no matching ticket issuance on the controller"
+    }
+  ]
+}

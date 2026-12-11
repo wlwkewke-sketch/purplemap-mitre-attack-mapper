@@ -1,0 +1,21 @@
+{
+  "techniques": [
+    {
+      "id": "T1055.001",
+      "name": "Process Injection: Dynamic-link Library Injection",
+      "tactic": "Defense Evasion",
+      "keywords": [
+        {"phrase": "dll injection", "weight": 3},
+        {"phrase": "injected dll", "weight": 3}
+      ],
+      "data_sources": [
+        "Sysmon 7: unsigned DLL loaded from a user-writable path",
+        "Sysmon 8: CreateRemoteThread into another process",
+        "Sysmon 10: process access with injection-style rights"
+      ],
+      "sigma_categories": ["image_load", "create_remote_thread"],
+      "detection": "Alert on unsigned DLLs loading into browser and office processes from user-writable paths.",
+      "validate": "Load a lab-built test DLL into a lab process and confirm Sysmon 7 records the image path."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+id,title,severity,asset,technique,evidence
+F-01,LSASS credential dumping with Mimikatz,critical,WS-014,,Sysmon 10 showed a non-system process opening lsass.exe with read access
+F-02,DCSync from a workstation account,critical,WS-014,,Directory replication requests used replication rights from a non-controller host
+F-03,Kerberoasting against three service accounts,high,DC-01,,A burst of RC4 service ticket requests came from one workstation
+F-04,Password spraying against the VPN gateway,high,GATEWAY-01,,One source failed against many accounts in ten minutes then succeeded once
+F-05,Scheduled task persistence via schtasks,high,WS-014,,A new scheduled task ran a script from a user-writable path
+F-06,Encoded PowerShell download cradle,high,WS-022,,powershell enc with a hidden window and a download string
+F-07,LLMNR poisoning on the office VLAN,high,VLAN-40,,One host answered name queries it did not own and collected authentication material
+F-08,SMB lateral movement through admin shares,critical,SRV-07,,ADMIN$ access from a workstation followed by a new service on the server
+F-09,Group Policy edited to run a logon script,high,DC-01,T1484.001,A SYSVOL script change took effect for the sales OU at next logon
+F-10,Visitor sign-in sheet missing at reception,low,HQ-RECEPTION,,No visitor entries were recorded during the visit window
+F-11,,high,WS-099,,Row with no title on purpose

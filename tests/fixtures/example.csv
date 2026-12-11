@@ -1,0 +1,5 @@
+id,title,severity,asset,evidence
+F-01,LSASS credential dumping with Mimikatz,critical,WS-014,Sysmon showed a non-system process opening lsass.exe
+F-02,Scheduled task persistence via schtasks,high,WS-014,A new task ran a script from a user-writable path at logon
+F-03,Password spraying against the VPN gateway,high,GATEWAY-01,One source failed against many accounts then succeeded once
+F-04,Visitor sign-in sheet missing at reception,low,HQ-RECEPTION,No visitor entries were recorded during the visit window

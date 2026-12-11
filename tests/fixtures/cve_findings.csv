@@ -1,0 +1,2 @@
+id,title,severity,asset
+F-03,Missing vendor update CVE-2099-0001 on a server,high,WS-014
