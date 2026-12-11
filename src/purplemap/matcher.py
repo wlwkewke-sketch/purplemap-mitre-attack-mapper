@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from purplemap import _safe_json as safe_json
 from purplemap.loader import Finding
 from purplemap.pack import PACK
 
@@ -220,7 +221,7 @@ def _load_cve_map_csv(text: str) -> dict[str, list[str]]:
 
 def _load_cve_map_json(text: str) -> dict[str, list[str]]:
     try:
-        payload = json.loads(text)
+        payload = safe_json.loads(text)
     except RecursionError as exc:
         raise ValueError("invalid CVE map JSON: nesting too deep") from exc
     except json.JSONDecodeError as exc:
@@ -393,7 +394,7 @@ def load_bundled_pack() -> list[dict]:
 def load_pack_file(path: str | Path) -> list[dict]:
     text = Path(path).read_text(encoding="utf-8-sig")
     try:
-        payload = json.loads(text)
+        payload = safe_json.loads(text)
     except RecursionError as exc:
         raise ValueError("invalid pack JSON: nesting too deep") from exc
     except json.JSONDecodeError as exc:

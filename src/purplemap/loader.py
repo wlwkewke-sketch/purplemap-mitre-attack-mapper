@@ -18,6 +18,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from purplemap import _safe_json as safe_json
+
 __all__ = [
     "Finding",
     "LoadError",
@@ -328,7 +330,7 @@ def _parse_json(text: str) -> list[Finding]:
         raise LoadError("input is empty")
     payload: object
     try:
-        payload = json.loads(stripped)
+        payload = safe_json.loads(stripped)
     except RecursionError as exc:
         raise LoadError("invalid JSON: nesting too deep") from exc
     except json.JSONDecodeError:
@@ -339,7 +341,7 @@ def _parse_json(text: str) -> list[Finding]:
             if not line:
                 continue
             try:
-                rows.append(json.loads(line))
+                rows.append(safe_json.loads(line))
             except RecursionError as exc:
                 raise LoadError("invalid JSON: nesting too deep") from exc
             except json.JSONDecodeError as exc:
