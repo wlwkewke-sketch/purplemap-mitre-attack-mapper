@@ -540,6 +540,35 @@ def score_finding(
     tokens = normalize_tokens(search_text)
     haystack = " " + " ".join(tokens) + " "
     stemmed_haystack = " " + " ".join(_stem_token(token) for token in tokens) + " "
+    technique_name = finding.technique_raw.strip().lower()
+    if technique_name:
+        exact = [
+            entry
+            for entry in pack
+            if entry["name"].strip().lower() == technique_name
+        ]
+        if exact:
+            entry = max(exact, key=lambda item: len(item["name"]))
+            keyword_score, _matched = _score_entry_prepared(
+                haystack, stemmed_haystack, entry
+            )
+            score = keyword_score or 3
+            return MatchResult(
+                finding=finding,
+                status="mapped",
+                mappings=[
+                    Mapping(
+                        technique_id=entry["id"],
+                        name=entry["name"],
+                        tactic=entry["tactic"],
+                        method="keyword",
+                        score=score,
+                        matched_keywords=[entry["name"]],
+                        verified=True,
+                    )
+                ],
+                best_candidate=(entry["id"], score),
+            )
     scored: list[tuple[int, str, list[str]]] = []
     for entry in pack:
         score, matched = _score_entry_prepared(haystack, stemmed_haystack, entry)

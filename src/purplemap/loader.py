@@ -175,6 +175,16 @@ def _severity(value: object, warnings: list[str]) -> str:
         return "unknown"
     if text in _SEVERITY_WORDS:
         return _SEVERITY_WORDS[text]
+    for word in sorted(_SEVERITY_WORDS, key=len, reverse=True):
+        if (
+            text.startswith(word)
+            and len(text) > len(word)
+            and not text[len(word)].isalpha()
+        ):
+            return _SEVERITY_WORDS[word]
+    slash_score = re.fullmatch(r"(\d+(?:\.\d+)?)\s*/\s*10", text)
+    if slash_score:
+        return _numeric_severity(float(slash_score.group(1)), warnings, text)
     try:
         return _numeric_severity(float(text), warnings, text)
     except ValueError:
@@ -308,8 +318,8 @@ def _parse_csv(text: str) -> list[Finding]:
             finding = _finding_from_row(row, f"F-{row_number - 1:02d}")
             for canonical in duplicate_headers:
                 finding.warnings.append(
-                    f"duplicate column header '{canonical}': the later column "
-                    "overwrites the earlier one"
+                    f"duplicate column header '{canonical}': only one of "
+                    "the columns is used"
                 )
             extras = row.get(None)
             if extras and any(_cell_text(extra) for extra in extras):

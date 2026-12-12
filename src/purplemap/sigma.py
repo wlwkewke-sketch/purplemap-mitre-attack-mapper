@@ -30,14 +30,41 @@ class SigmaScan:
     files_by_technique: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
 
-def _technique_ids_in_text(text: str) -> set[str]:
+def _technique_ids_in_fragment(fragment: str) -> set[str]:
     ids: set[str] = set()
-    for match in _TAG_RE.finditer(text):
+    for match in _TAG_RE.finditer(fragment.split("#", 1)[0]):
         number = int(match.group(1))
         if not 1000 <= number <= 1999:
             continue
         sub = match.group(2)
         ids.add(f"T{number}" + (f".{sub}" if sub else ""))
+    return ids
+
+
+def _technique_ids_in_text(text: str) -> set[str]:
+    ids: set[str] = set()
+    tags_indent: int | None = None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        indent = len(line.expandtabs()) - len(line.expandtabs().lstrip())
+        if tags_indent is not None:
+            if not stripped or stripped.startswith("#"):
+                continue
+            if stripped.startswith("- ") or stripped == "-":
+                ids.update(_technique_ids_in_fragment(stripped))
+                continue
+            if indent <= tags_indent:
+                tags_indent = None
+            else:
+                # Indented continuation of the tags value (multi-line
+                # flow style); a comment line never ends the block.
+                ids.update(_technique_ids_in_fragment(stripped))
+                continue
+        if tags_indent is None:
+            match = re.match(r"(\s*)tags\s*:\s*(.*)$", line, re.IGNORECASE)
+            if match:
+                tags_indent = len(match.group(1).expandtabs())
+                ids.update(_technique_ids_in_fragment(match.group(2)))
     return ids
 
 

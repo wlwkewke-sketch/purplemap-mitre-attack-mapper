@@ -206,6 +206,33 @@ def test_technique_name_in_technique_column_maps():
     assert result.mappings[0].method == "keyword"
 
 
+def test_every_pack_name_in_technique_column_maps_to_its_own_id():
+    for entry in PACK:
+        result = score_finding(
+            _finding("Suspicious activity", technique_raw=entry["name"]), PACK
+        )
+        assert result.status == "mapped", entry["name"]
+        assert [mapping.technique_id for mapping in result.mappings] == [entry["id"]], (
+            entry["name"]
+        )
+
+
+def test_exact_pack_name_match_ignores_case_and_surrounding_space():
+    cases = [
+        ("  os credential dumping: ntds  ", "T1003.003"),
+        ("VALID ACCOUNTS: DOMAIN ACCOUNTS", "T1078.002"),
+        ("command and scripting interpreter: powershell", "T1059.001"),
+    ]
+    for technique_raw, expected in cases:
+        result = score_finding(
+            _finding("Suspicious activity", technique_raw=technique_raw), PACK
+        )
+        assert result.status == "mapped", technique_raw
+        assert [mapping.technique_id for mapping in result.mappings] == [expected], (
+            technique_raw
+        )
+
+
 def test_tie_excludes_lower_scoring_third_hit():
     base = {
         "name": "Lab Technique",

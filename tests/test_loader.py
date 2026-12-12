@@ -199,3 +199,31 @@ def test_duplicate_csv_header_warns():
     assert any(
         "duplicate column header 'title'" in warning for warning in findings[0].warnings
     )
+
+
+def test_duplicate_csv_header_warning_does_not_claim_later_column_wins():
+    findings = load_findings_text(
+        "ID,Title,title,Severity\nF1,First title here,LSASS dumping,high\n", fmt="csv"
+    )
+    warnings = findings[0].warnings
+    assert any(
+        "duplicate column header 'title': only one of the columns is used" in warning
+        for warning in warnings
+    )
+    assert not any("overwrites the earlier" in warning for warning in warnings)
+
+
+def test_compound_severity_word_and_score_forms():
+    text = (
+        "id,title,severity\n"
+        'F-1,LSASS credential dumping with Mimikatz,"Critical (9.8)"\n'
+        'F-2,LSASS credential dumping with Mimikatz,"High - CVSS 8.1"\n'
+        "F-3,LSASS credential dumping with Mimikatz,9.8/10\n"
+        "F-4,LSASS credential dumping with Mimikatz,Criticality\n"
+    )
+    findings = load_findings_text(text, fmt="csv")
+    by_id = {finding.id: finding for finding in findings}
+    assert by_id["F-1"].severity == "critical"
+    assert by_id["F-2"].severity == "high"
+    assert by_id["F-3"].severity == "critical"
+    assert by_id["F-4"].severity == "unknown"
