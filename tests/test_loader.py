@@ -88,6 +88,13 @@ def test_empty_and_garbage_inputs_raise_load_error():
         load_findings_text("[]", fmt="json")
 
 
+def test_overlong_integer_raises_load_error_not_a_crash():
+    # json raises a bare ValueError for integers over sys.get_int_max_str_digits().
+    text = '[{"id": "A", "title": "One", "n": ' + "1" * 5000 + "}]"
+    with pytest.raises(LoadError):
+        load_findings_text(text, fmt="json")
+
+
 def test_blank_csv_rows_are_skipped_not_malformed():
     text = "id,title,severity\nA-1,LSASS dumping,high\n\nA-2,Kerberoasting,high\n"
     findings = load_findings_text(text, fmt="csv")
